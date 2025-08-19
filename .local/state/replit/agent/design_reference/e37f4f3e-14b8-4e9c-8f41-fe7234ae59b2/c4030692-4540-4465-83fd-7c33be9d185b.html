@@ -1,0 +1,666 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriCalc - Smart Nutrition Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#ecfdf5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857'
+                        },
+                        secondary: {
+                            500: '#3b82f6',
+                            600: '#2563eb'
+                        },
+                        accent: {
+                            500: '#f59e0b',
+                            600: '#d97706'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        .floating-label {
+            transition: all 0.2s ease-in-out;
+        }
+        .floating-label.active {
+            transform: translateY(-1.5rem) scale(0.875);
+            color: #10b981;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-inter">
+    <!-- @COMPONENT: Header -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold">NutriCalc</h1>
+                        <p class="text-sm opacity-90">Smart Nutrition Calculator</p>
+                    </div>
+                </div>
+                <nav class="hidden md:flex space-x-6">
+                    <a href="#calculator" class="hover:text-green-100 transition-colors">Calculator</a>
+                    <a href="#progress" class="hover:text-green-100 transition-colors">Progress</a>
+                    <a href="#profile" class="hover:text-green-100 transition-colors">Profile</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <main class="container mx-auto px-4 py-8">
+        <div class="grid lg:grid-cols-3 gap-8">
+            <!-- @COMPONENT: Calculator Form -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-2xl shadow-lg p-8">
+                    <div class="mb-8">
+                        <h2 class="text-3xl font-bold text-gray-900 mb-2">Calculate Your Nutrition Needs</h2>
+                        <p class="text-gray-600">Enter your details to get personalized calorie and macronutrient recommendations</p>
+                    </div>
+
+                    <form id="nutritionForm" class="space-y-6">
+                        <!-- Personal Information -->
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="relative">
+                                <input 
+                                    type="number" 
+                                    id="age" 
+                                    name="age"
+                                    class="w-full px-4 py-4 border-2 border-gray-200 rounded-xl focus:border-primary-500 focus:outline-none transition-colors peer"
+                                    placeholder=" "
+                                    required
+                                    data-bind="user.age"
+                                >
+                                <label for="age" class="floating-label absolute left-4 top-4 text-gray-500 pointer-events-none peer-focus:active peer-[:not(:placeholder-shown)]:active">
+                                    Age (years)
+                                </label>
+                            </div>
+
+                            <div class="relative">
+                                <select 
+                                    id="gender" 
+                                    name="gender"
+                                    class="w-full px-4 py-4 border-2 border-gray-200 rounded-xl focus:border-primary-500 focus:outline-none transition-colors"
+                                    required
+                                    data-bind="user.gender"
+                                >
+                                    <option value="">Select Gender</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Physical Measurements -->
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="relative">
+                                <input 
+                                    type="number" 
+                                    id="height" 
+                                    name="height"
+                                    step="0.1"
+                                    class="w-full px-4 py-4 border-2 border-gray-200 rounded-xl focus:border-primary-500 focus:outline-none transition-colors peer"
+                                    placeholder=" "
+                                    required
+                                    data-bind="user.height"
+                                >
+                                <label for="height" class="floating-label absolute left-4 top-4 text-gray-500 pointer-events-none peer-focus:active peer-[:not(:placeholder-shown)]:active">
+                                    Height (cm)
+                                </label>
+                            </div>
+
+                            <div class="relative">
+                                <input 
+                                    type="number" 
+                                    id="weight" 
+                                    name="weight"
+                                    step="0.1"
+                                    class="w-full px-4 py-4 border-2 border-gray-200 rounded-xl focus:border-primary-500 focus:outline-none transition-colors peer"
+                                    placeholder=" "
+                                    required
+                                    data-bind="user.weight"
+                                >
+                                <label for="weight" class="floating-label absolute left-4 top-4 text-gray-500 pointer-events-none peer-focus:active peer-[:not(:placeholder-shown)]:active">
+                                    Weight (kg)
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Activity Level -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-3">Activity Level</label>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                                <label class="activity-option relative cursor-pointer">
+                                    <input type="radio" name="activity" value="1.2" class="sr-only peer" required>
+                                    <div class="p-4 border-2 border-gray-200 rounded-xl peer-checked:border-primary-500 peer-checked:bg-primary-50 transition-all hover:border-gray-300">
+                                        <div class="font-medium text-gray-900">Sedentary</div>
+                                        <div class="text-sm text-gray-600">Little/no exercise</div>
+                                    </div>
+                                </label>
+                                <label class="activity-option relative cursor-pointer">
+                                    <input type="radio" name="activity" value="1.375" class="sr-only peer">
+                                    <div class="p-4 border-2 border-gray-200 rounded-xl peer-checked:border-primary-500 peer-checked:bg-primary-50 transition-all hover:border-gray-300">
+                                        <div class="font-medium text-gray-900">Light</div>
+                                        <div class="text-sm text-gray-600">1-3 days/week</div>
+                                    </div>
+                                </label>
+                                <label class="activity-option relative cursor-pointer">
+                                    <input type="radio" name="activity" value="1.55" class="sr-only peer">
+                                    <div class="p-4 border-2 border-gray-200 rounded-xl peer-checked:border-primary-500 peer-checked:bg-primary-50 transition-all hover:border-gray-300">
+                                        <div class="font-medium text-gray-900">Moderate</div>
+                                        <div class="text-sm text-gray-600">3-5 days/week</div>
+                                    </div>
+                                </label>
+                                <label class="activity-option relative cursor-pointer">
+                                    <input type="radio" name="activity" value="1.725" class="sr-only peer">
+                                    <div class="p-4 border-2 border-gray-200 rounded-xl peer-checked:border-primary-500 peer-checked:bg-primary-50 transition-all hover:border-gray-300">
+                                        <div class="font-medium text-gray-900">Very Active</div>
+                                        <div class="text-sm text-gray-600">6-7 days/week</div>
+                                    </div>
+                                </label>
+                                <label class="activity-option relative cursor-pointer">
+                                    <input type="radio" name="activity" value="1.9" class="sr-only peer">
+                                    <div class="p-4 border-2 border-gray-200 rounded-xl peer-checked:border-primary-500 peer-checked:bg-primary-50 transition-all hover:border-gray-300">
+                                        <div class="font-medium text-gray-900">Extra Active</div>
+                                        <div class="text-sm text-gray-600">2x/day, intense</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Goal Selection -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-3">Goal</label>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <label class="goal-option relative cursor-pointer">
+                                    <input type="radio" name="goal" value="lose" class="sr-only peer" required>
+                                    <div class="p-4 border-2 border-gray-200 rounded-xl peer-checked:border-accent-500 peer-checked:bg-accent-50 transition-all hover:border-gray-300">
+                                        <div class="font-medium text-gray-900">Lose Weight</div>
+                                        <div class="text-sm text-gray-600">-500 cal deficit</div>
+                                    </div>
+                                </label>
+                                <label class="goal-option relative cursor-pointer">
+                                    <input type="radio" name="goal" value="maintain" class="sr-only peer">
+                                    <div class="p-4 border-2 border-gray-200 rounded-xl peer-checked:border-primary-500 peer-checked:bg-primary-50 transition-all hover:border-gray-300">
+                                        <div class="font-medium text-gray-900">Maintain</div>
+                                        <div class="text-sm text-gray-600">Current weight</div>
+                                    </div>
+                                </label>
+                                <label class="goal-option relative cursor-pointer">
+                                    <input type="radio" name="goal" value="gain" class="sr-only peer">
+                                    <div class="p-4 border-2 border-gray-200 rounded-xl peer-checked:border-secondary-500 peer-checked:bg-blue-50 transition-all hover:border-gray-300">
+                                        <div class="font-medium text-gray-900">Gain Weight</div>
+                                        <div class="text-sm text-gray-600">+500 cal surplus</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button 
+                            type="submit" 
+                            class="w-full bg-primary-500 hover:bg-primary-600 text-white font-semibold py-4 px-6 rounded-xl transition-colors duration-200 shadow-lg hover:shadow-xl"
+                            data-event="click:calculateNutrition"
+                        >
+                            Calculate My Nutrition Plan
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: Calculator Form -->
+
+            <!-- @COMPONENT: Results Display -->
+            <div class="space-y-6">
+                <!-- BMR & Calories Card -->
+                <div id="resultsCard" class="bg-white rounded-2xl shadow-lg p-6 hidden">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">Your Daily Targets</h3>
+                    
+                    <!-- Calories -->
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium text-gray-700">Daily Calories</span>
+                            <span id="caloriesTarget" class="text-2xl font-bold text-primary-600" data-bind="results.calories">2,200</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-primary-500 h-2 rounded-full" style="width: 100%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Macronutrients -->
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 bg-secondary-500 rounded-full"></div>
+                                <span class="text-sm font-medium text-gray-700">Protein</span>
+                            </div>
+                            <span id="proteinTarget" class="font-semibold text-gray-900" data-bind="results.protein">165g</span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 bg-accent-500 rounded-full"></div>
+                                <span class="text-sm font-medium text-gray-700">Carbs</span>
+                            </div>
+                            <span id="carbsTarget" class="font-semibold text-gray-900" data-bind="results.carbs">248g</span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                <span class="text-sm font-medium text-gray-700">Fat</span>
+                            </div>
+                            <span id="fatTarget" class="font-semibold text-gray-900" data-bind="results.fat">73g</span>
+                        </div>
+                    </div>
+
+                    <!-- BMR Info -->
+                    <div class="mt-6 p-4 bg-gray-50 rounded-xl">
+                        <div class="text-sm text-gray-600 mb-1">Basal Metabolic Rate</div>
+                        <div id="bmrValue" class="text-lg font-semibold text-gray-900" data-bind="results.bmr">1,800 cal</div>
+                    </div>
+
+                    <!-- Save Progress Button -->
+                    <button 
+                        class="w-full mt-6 bg-secondary-500 hover:bg-secondary-600 text-white font-medium py-3 px-4 rounded-xl transition-colors"
+                        data-event="click:saveProgress"
+                    >
+                        Save to Progress
+                    </button>
+                </div>
+
+                <!-- Quick Stats Card -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">Quick Stats</h3>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">BMI</span>
+                            <span id="bmiValue" class="font-semibold text-gray-900" data-bind="stats.bmi">23.4</span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">Ideal Weight Range</span>
+                            <span id="idealWeight" class="font-semibold text-gray-900" data-bind="stats.idealWeight">58-78 kg</span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">Body Fat % (Est.)</span>
+                            <span id="bodyFat" class="font-semibold text-gray-900" data-bind="stats.bodyFat">18-22%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: Results Display -->
+        </div>
+
+        <!-- @COMPONENT: Progress Tracking Section -->
+        <div class="mt-12">
+            <div class="bg-white rounded-2xl shadow-lg p-8">
+                <div class="flex items-center justify-between mb-8">
+                    <div>
+                        <h2 class="text-3xl font-bold text-gray-900 mb-2">Progress Tracking</h2>
+                        <p class="text-gray-600">Monitor your nutrition journey over time</p>
+                    </div>
+                    <button 
+                        class="bg-primary-500 hover:bg-primary-600 text-white font-medium py-2 px-4 rounded-lg transition-colors"
+                        data-event="click:addEntry"
+                    >
+                        Add Entry
+                    </button>
+                </div>
+
+                <!-- Progress Cards -->
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <!-- @MAP: progressMetrics.map(metric => ( -->
+                    <div class="bg-gradient-to-r from-primary-50 to-green-50 rounded-xl p-6 border border-primary-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="text-sm font-medium text-primary-700">Current Weight</div>
+                            <svg class="w-5 h-5 text-primary-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>
+                            </svg>
+                        </div>
+                        <div class="text-3xl font-bold text-primary-900 mb-2" data-bind="progress.currentWeight">72.5 kg</div>
+                        <div class="text-sm text-primary-600">-2.5 kg this month</div>
+                    </div>
+                    <!-- @END_MAP )) -->
+
+                    <div class="bg-gradient-to-r from-secondary-50 to-blue-50 rounded-xl p-6 border border-secondary-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="text-sm font-medium text-secondary-700">Avg Calories</div>
+                            <svg class="w-5 h-5 text-secondary-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <div class="text-3xl font-bold text-secondary-900 mb-2" data-bind="progress.avgCalories">2,150</div>
+                        <div class="text-sm text-secondary-600">Target: 2,200</div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-accent-50 to-orange-50 rounded-xl p-6 border border-accent-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="text-sm font-medium text-accent-700">Consistency</div>
+                            <svg class="w-5 h-5 text-accent-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"/>
+                            </svg>
+                        </div>
+                        <div class="text-3xl font-bold text-accent-900 mb-2" data-bind="progress.consistency">87%</div>
+                        <div class="text-sm text-accent-600">Last 30 days</div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Weight Progress</h3>
+                        <div class="chart-container">
+                            <canvas id="weightChart" data-implementation="Chart.js line chart showing weight over time"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Nutrition Breakdown</h3>
+                        <div class="chart-container">
+                            <canvas id="nutritionChart" data-implementation="Chart.js doughnut chart showing macro distribution"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Entries Table -->
+                <div class="mt-8">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent Entries</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b border-gray-200">
+                                    <th class="text-left py-3 px-4 font-medium text-gray-700">Date</th>
+                                    <th class="text-left py-3 px-4 font-medium text-gray-700">Weight</th>
+                                    <th class="text-left py-3 px-4 font-medium text-gray-700">Calories</th>
+                                    <th class="text-left py-3 px-4 font-medium text-gray-700">Protein</th>
+                                    <th class="text-left py-3 px-4 font-medium text-gray-700">Carbs</th>
+                                    <th class="text-left py-3 px-4 font-medium text-gray-700">Fat</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- @MAP: recentEntries.map(entry => ( -->
+                                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                                    <td class="py-3 px-4 text-sm text-gray-900" data-bind="entry.date">2024-01-15</td>
+                                    <td class="py-3 px-4 text-sm text-gray-900" data-bind="entry.weight">72.3 kg</td>
+                                    <td class="py-3 px-4 text-sm text-gray-900" data-bind="entry.calories">2,180</td>
+                                    <td class="py-3 px-4 text-sm text-gray-900" data-bind="entry.protein">162g</td>
+                                    <td class="py-3 px-4 text-sm text-gray-900" data-bind="entry.carbs">245g</td>
+                                    <td class="py-3 px-4 text-sm text-gray-900" data-bind="entry.fat">71g</td>
+                                </tr>
+                                <!-- @END_MAP )) -->
+                                <tr class="border-b border-gray-100 hover:bg-gray-50" data-mock="true">
+                                    <td class="py-3 px-4 text-sm text-gray-900">2024-01-14</td>
+                                    <td class="py-3 px-4 text-sm text-gray-900">72.6 kg</td>
+                                    <td class="py-3 px-4 text-sm text-gray-900">2,250</td>
+                                    <td class="py-3 px-4 text-sm text-gray-900">168g</td>
+                                    <td class="py-3 px-4 text-sm text-gray-900">252g</td>
+                                    <td class="py-3 px-4 text-sm text-gray-900">75g</td>
+                                </tr>
+                                <tr class="border-b border-gray-100 hover:bg-gray-50" data-mock="true">
+                                    <td class="py-3 px-4 text-sm text-gray-900">2024-01-13</td>
+                                    <td class="py-3 px-4 text-sm text-gray-900">72.8 kg</td>
+                                    <td class="py-3 px-4 text-sm text-gray-900">2,120</td>
+                                    <td class="py-3 px-4 text-sm text-gray-900">158g</td>
+                                    <td class="py-3 px-4 text-sm text-gray-900">238g</td>
+                                    <td class="py-3 px-4 text-sm text-gray-900">69g</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: Progress Tracking Section -->
+    </main>
+
+    <!-- @COMPONENT: Footer -->
+    <footer class="bg-gray-900 text-white mt-16">
+        <div class="container mx-auto px-4 py-8">
+            <div class="text-center">
+                <p class="text-gray-400">&copy; 2024 NutriCalc. Built with modern web technologies.</p>
+                <p class="text-sm text-gray-500 mt-2">Calculations based on Mifflin-St Jeor equation and standard nutrition guidelines.</p>
+            </div>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Footer -->
+
+    <script>
+        // Form handling and calculations
+        (function() {
+            // TODO: Implement PostgreSQL database connection for user data persistence
+            // TODO: Add form validation and error handling
+            // TODO: Implement user authentication and session management
+            
+            const form = document.getElementById('nutritionForm');
+            const resultsCard = document.getElementById('resultsCard');
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get form data
+                const formData = new FormData(form);
+                const data = {
+                    age: parseInt(formData.get('age')),
+                    gender: formData.get('gender'),
+                    height: parseFloat(formData.get('height')),
+                    weight: parseFloat(formData.get('weight')),
+                    activity: parseFloat(formData.get('activity')),
+                    goal: formData.get('goal')
+                };
+
+                // Calculate BMR using Mifflin-St Jeor equation
+                let bmr;
+                if (data.gender === 'male') {
+                    bmr = (10 * data.weight) + (6.25 * data.height) - (5 * data.age) + 5;
+                } else {
+                    bmr = (10 * data.weight) + (6.25 * data.height) - (5 * data.age) - 161;
+                }
+
+                // Calculate TDEE (Total Daily Energy Expenditure)
+                let tdee = bmr * data.activity;
+
+                // Adjust for goal
+                let targetCalories = tdee;
+                if (data.goal === 'lose') {
+                    targetCalories -= 500;
+                } else if (data.goal === 'gain') {
+                    targetCalories += 500;
+                }
+
+                // Calculate macronutrients
+                const protein = Math.round((data.weight * 2.2) * 0.8); // 0.8g per lb
+                const fat = Math.round(targetCalories * 0.25 / 9); // 25% of calories
+                const carbs = Math.round((targetCalories - (protein * 4) - (fat * 9)) / 4);
+
+                // Calculate BMI
+                const bmi = (data.weight / ((data.height / 100) ** 2)).toFixed(1);
+
+                // Update results display
+                document.getElementById('caloriesTarget').textContent = Math.round(targetCalories).toLocaleString();
+                document.getElementById('proteinTarget').textContent = protein + 'g';
+                document.getElementById('carbsTarget').textContent = carbs + 'g';
+                document.getElementById('fatTarget').textContent = fat + 'g';
+                document.getElementById('bmrValue').textContent = Math.round(bmr).toLocaleString() + ' cal';
+                document.getElementById('bmiValue').textContent = bmi;
+
+                // Calculate ideal weight range (BMI 18.5-24.9)
+                const heightM = data.height / 100;
+                const minWeight = Math.round(18.5 * heightM * heightM);
+                const maxWeight = Math.round(24.9 * heightM * heightM);
+                document.getElementById('idealWeight').textContent = `${minWeight}-${maxWeight} kg`;
+
+                // Estimate body fat percentage (rough estimate)
+                let bodyFatEstimate;
+                if (data.gender === 'male') {
+                    bodyFatEstimate = `${Math.max(5, Math.min(35, Math.round(1.20 * bmi + 0.23 * data.age - 16.2)))}-${Math.max(8, Math.min(38, Math.round(1.20 * bmi + 0.23 * data.age - 13.2)))}%`;
+                } else {
+                    bodyFatEstimate = `${Math.max(8, Math.min(40, Math.round(1.20 * bmi + 0.23 * data.age - 5.4)))}-${Math.max(11, Math.min(43, Math.round(1.20 * bmi + 0.23 * data.age - 2.4)))}%`;
+                }
+                document.getElementById('bodyFat').textContent = bodyFatEstimate;
+
+                // Show results
+                resultsCard.classList.remove('hidden');
+                resultsCard.scrollIntoView({ behavior: 'smooth' });
+
+                // TODO: Save results to localStorage for offline functionality
+                // TODO: Send data to PostgreSQL database via API
+            });
+
+            // Floating label effect
+            document.querySelectorAll('input[type="number"]').forEach(input => {
+                const label = input.nextElementSibling;
+                
+                input.addEventListener('focus', () => {
+                    label.classList.add('active');
+                });
+                
+                input.addEventListener('blur', () => {
+                    if (!input.value) {
+                        label.classList.remove('active');
+                    }
+                });
+                
+                // Check initial state
+                if (input.value) {
+                    label.classList.add('active');
+                }
+            });
+        })();
+
+        // Chart initialization
+        (function() {
+            // TODO: Implement real data fetching from PostgreSQL database
+            // TODO: Add interactive chart features (zooming, filtering)
+            
+            // Weight Progress Chart
+            const weightCtx = document.getElementById('weightChart');
+            if (weightCtx) {
+                new Chart(weightCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan 1', 'Jan 8', 'Jan 15', 'Jan 22', 'Jan 29', 'Feb 5', 'Feb 12'],
+                        datasets: [{
+                            label: 'Weight (kg)',
+                            data: [75, 74.5, 74.2, 73.8, 73.5, 73.1, 72.5],
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                grid: {
+                                    color: '#f3f4f6'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    color: '#f3f4f6'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Nutrition Breakdown Chart
+            const nutritionCtx = document.getElementById('nutritionChart');
+            if (nutritionCtx) {
+                new Chart(nutritionCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Protein', 'Carbs', 'Fat'],
+                        datasets: [{
+                            data: [165, 248, 73],
+                            backgroundColor: ['#3b82f6', '#f59e0b', '#10b981'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    usePointStyle: true,
+                                    padding: 20
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        })();
+
+        // Progress tracking functionality
+        (function() {
+            // TODO: Implement database operations for progress tracking
+            // TODO: Add data validation and error handling
+            // TODO: Implement export functionality for progress data
+            
+            document.addEventListener('click', function(e) {
+                if (e.target.matches('[data-event*="saveProgress"]')) {
+                    // TODO: Save current calculation results to database
+                    alert('Progress saved! (This would save to PostgreSQL database in production)');
+                }
+                
+                if (e.target.matches('[data-event*="addEntry"]')) {
+                    // TODO: Open modal or form for adding new progress entry
+                    alert('Add Entry modal would open here (connected to PostgreSQL)');
+                }
+            });
+
+            // TODO: Load user progress data from database on page load
+            // TODO: Implement real-time progress updates
+        })();
+    </script>
+</body>
+</html>
